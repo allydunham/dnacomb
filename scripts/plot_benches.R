@@ -3,6 +3,7 @@
 library(tidyverse)
 library(ggpubr)
 library(ggh4x)
+library(patchwork)
 dir.create("plots/bench", showWarnings = FALSE, recursive = TRUE)
 
 theme_set(theme_pubclean() + theme(legend.position = 'right',
@@ -154,6 +155,41 @@ p_threads <- filter(averages, paired, !skip_variants) %>%
       labs(x = "Number of Threads", y = "Total Time", caption = "Paired end only")
   }
 ggsave("plots/bench/threads.png", p_threads, units = "cm", height = 30, width = 25)
+
+p_thread_ratio <- filter(averages, paired, !skip_variants, !no_cache, interning) %>%
+  mutate(reads = factor(case_match(reads, 10000 ~ "10k", 100000 ~ "100k", 1000000 ~ "1M"), levels = c("10k", "100k", "1M"))) %>%
+  select(threads, target, reads, library_size, mode, metric, extraction_rate, region_matching_rate) %>%
+  pivot_longer(ends_with("_rate"), names_to = "type", names_pattern = "([a-z]*)_rate", values_to = "rate") %>%
+  pivot_wider(names_from = threads, names_prefix = "t", values_from = rate) %>%
+  mutate(across(t1:t6, ~./t1)) %>% 
+  pivot_longer(t1:t6, names_to = "threads", names_prefix = "t", values_to = "rate") %>% 
+  mutate(threads = as.integer(threads)) %>%
+  {
+    {
+      ggplot(filter(., type == "extraction"), aes(y = rate, x = threads)) +
+        facet_nested(rows = vars(mode), cols = vars(type), labeller = labeller(type = str_to_title, mode = str_to_title)) +
+        geom_abline(slope = 1, intercept = 0, linetype = "dotted") +
+        geom_hline(yintercept = 1, linetype = "dotted") +
+        geom_boxplot(aes(group = as.factor(threads))) +
+        geom_smooth(method = "lm", formula = y ~ x, colour = "black", fill = "#efefef", alpha = 0.5, linewidth = 1, linetype = "dotted") +
+        stat_regline_equation(mapping = aes(label = after_stat(eq.label)), show.legend = FALSE, size = 3, colour = "black") +
+        lims(y = c(0, 6)) +
+        labs(x = "Threads", y = "Throughput vs 1 thread")
+    } +
+      {
+        ggplot(filter(., type == "matching"), aes(y = rate, x = threads)) +
+          facet_nested(rows = vars(metric), cols = vars(type), labeller = labeller(type = str_to_title, metric = str_to_title),) +
+          geom_abline(slope = 1, intercept = 0, linetype = "dotted") +
+          geom_hline(yintercept = 1, linetype = "dotted") +
+          geom_boxplot(aes(group = as.factor(threads))) +
+          geom_smooth(method = "lm", formula = y ~ x, colour = "black", fill = "#efefef", alpha = 0.5, linewidth = 1, linetype = "dotted") +
+          stat_regline_equation(mapping = aes(label = after_stat(eq.label)), show.legend = FALSE, size = 3, colour = "black") +
+          lims(y = c(0, 6)) +
+          labs(x = "Threads", y = "Throughput vs 1 thread")
+      } +
+      plot_layout(widths = c(1, 1), heights = 1, design = "12", axis_titles = "collect")
+  }
+ggsave("plots/bench/thread_ratio.png", p_thread_ratio, units = "cm", height = 17, width = 17)
 
 # Extraction mode
 p_modes_time <- filter(averages, interning, metric == "exact", threads == 1) %>%
