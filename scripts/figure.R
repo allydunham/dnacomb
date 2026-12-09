@@ -100,10 +100,11 @@ perturbation_levels <- tribble(
   0,      0,         0,      0,              0,         0,
   1,      0.5,       0,      0,              1,         0,
   2,      1,         0.1,    0,              1,         1,
-  3,      1,         0.5,    1,              1,         1,
-  4,      1,         1,      2,              2,         2,
-  5,      5,         1,      5,              5,         5,
-  6,      5,         2,      10,             10,        5
+  3,      1,         0.1,    40,             1,         1,
+  4,      1,         0.5,    1,              1,         1,
+  5,      1,         1,      2,              2,         2,
+  6,      5,         1,      5,              5,         5,
+  7,      5,         2,      10,             10,        5
 )
 
 perturbation_labels <- c(
@@ -114,14 +115,14 @@ perturbation_labels <- c(
 
 p_levels <- pivot_longer(perturbation_levels, -level, names_to = "type", values_to = "percent") %>%
   group_by(type) %>%
-  mutate(f_percent = percent / max(percent),
+  mutate(f_percent = if_else(percent == 40, 10, percent) / percent[level == 7], # Catch 40% recombination special case to be highlighted as max
          colour = if_else(f_percent > 0.8, "white", "black")) %>%
   ungroup() %>%
   {
     ggplot(., aes(x = level, y = type, fill = f_percent, label = str_c(percent, "%"))) +
       geom_raster(show.legend = FALSE) +
       geom_text(aes(colour = colour), size = 3) +
-      scale_x_continuous(name = "Perturbation Level", breaks = 0:6, labels = 0:6) +
+      scale_x_continuous(name = "Perturbation Level", breaks = 0:7, labels = 0:7) +
       scale_y_discrete(labels = perturbation_labels, limits = names(perturbation_labels), name = "") +
       scale_colour_identity() +
       scale_fill_distiller(palette = "Reds", direction = 1) +

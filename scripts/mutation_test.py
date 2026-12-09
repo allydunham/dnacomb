@@ -38,10 +38,11 @@ PERTURBATION_LEVELS = [
     PerturbationLevel(0, 0.000, 0.000, 0.00, 0.00, 0.00),
     PerturbationLevel(1, 0.005, 0.000, 0.00, 0.00, 0.01),
     PerturbationLevel(2, 0.010, 0.001, 0.00, 0.01, 0.01),
-    PerturbationLevel(3, 0.010, 0.005, 0.01, 0.01, 0.01),
-    PerturbationLevel(4, 0.010, 0.010, 0.02, 0.02, 0.02),
-    PerturbationLevel(5, 0.050, 0.010, 0.05, 0.05, 0.05),
-    PerturbationLevel(6, 0.050, 0.020, 0.10, 0.10, 0.05),
+    PerturbationLevel(3, 0.010, 0.001, 0.40, 0.01, 0.01),
+    PerturbationLevel(4, 0.010, 0.005, 0.01, 0.01, 0.01),
+    PerturbationLevel(5, 0.010, 0.010, 0.02, 0.02, 0.02),
+    PerturbationLevel(6, 0.050, 0.010, 0.05, 0.05, 0.05),
+    PerturbationLevel(7, 0.050, 0.020, 0.10, 0.10, 0.05),
 ]
 
 DESIGNS = [

@@ -8,8 +8,7 @@ library(glue)
 
 manifest_path <- "data/accuracy_profile/accuracy_profile_manifest.tsv"
 out_dir <- "data/luca_profile"
-# luca_bin <- "luca"
-luca_bin <- "/Users/ad44/software/LUCA/.venv/bin/luca"
+luca_bin <- "luca"
 samtools_bin <- "samtools"
 
 libspec_paths <- c(
